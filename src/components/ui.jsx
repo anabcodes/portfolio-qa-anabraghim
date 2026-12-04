@@ -135,4 +135,78 @@ export function Tabs({ items }) {
   )
 }
 
+// ---------- Blocos das páginas de projeto ----------
+
+// Número grande com rótulo em linguagem simples (e um detalhe técnico opcional)
+export function Kpi({ value, label, detail }) {
+  return (
+    <div className="kpi card">
+      <div className="num kpi__value">{value}</div>
+      <div className="kpi__label">{label}</div>
+      {detail && <div className="kpi__detail">{detail}</div>}
+    </div>
+  )
+}
+
+// "Em resumo": desafio → o que eu fiz → resultado
+export function Resumo({ itens }) {
+  return (
+    <div className="grid g-3 resumo" style={{ gap: 16 }}>
+      {itens.map(([icon, titulo, texto]) => (
+        <div key={titulo} className="card stack" style={{ padding: 22, gap: 10 }}>
+          <div className="row" style={{ gap: 10 }}>
+            <span className="icon-box">
+              <Icon name={icon} size={18} />
+            </span>
+            <b style={{ fontSize: 16 }}>{titulo}</b>
+          </div>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--ink-2)' }}>{texto}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Processo em passos numerados
+export function Processo({ passos, lista = false }) {
+  return (
+    <ol className={`clean steps${lista ? ' steps--lista' : ''}`} style={{ '--n': passos.length }}>
+      {passos.map(([titulo, texto], i) => (
+        <li key={titulo} className="step">
+          <span className="step__n">{i + 1}</span>
+          <b className="step__t">{titulo}</b>
+          <span className="step__d">{texto}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// Conteúdo técnico recolhido: aparece só para quem quiser se aprofundar
+export function Detalhes({ titulo, children }) {
+  return (
+    <details className="detalhes card">
+      <summary>{titulo}</summary>
+      <div className="detalhes__corpo">{children}</div>
+    </details>
+  )
+}
+
+// Chamada final para o repositório
+export function ChamadaRepo({ titulo, texto, children }) {
+  return (
+    <div className="card chamada">
+      <div className="stack" style={{ gap: 6, maxWidth: 560 }}>
+        <b style={{ fontSize: 19 }}>{titulo}</b>
+        <p className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>
+          {texto}
+        </p>
+      </div>
+      <div className="row" style={{ gap: 10 }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export { links }

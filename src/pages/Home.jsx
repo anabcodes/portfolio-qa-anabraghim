@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import { SectionHead, CheckList, Tags, StatusChip, SeverityBar } from '../components/ui.jsx'
 import { links } from '../data/site.js'
+import { logos } from '../data/logos.js'
 
 const navItems = [
   { id: 'projetos', label: 'Projetos' },
@@ -50,19 +51,42 @@ const competencias = [
   },
 ]
 
+// Ferramentas agrupadas por área. "logo" usa os logos oficiais; "icon" é para quem não tem logo disponível.
 const ferramentas = [
-  { icon: 'board', name: 'Jira' },
-  { icon: 'devtools', name: 'DevTools' },
-  { icon: 'code', name: 'Cypress' },
-  { icon: 'api', name: 'Postman' },
-  { icon: 'gauge', name: 'JMeter' },
-  { icon: 'eye', name: 'Lighthouse' },
-  { icon: 'database', name: 'SQL' },
-  { icon: 'github', name: 'Git e GitHub' },
-  { icon: 'play', name: 'GitHub Actions' },
-  { icon: 'braces', name: 'JavaScript' },
-  { icon: 'cloud', name: 'AWS' },
-  { icon: 'pen', name: 'Figma' },
+  {
+    area: 'Gestão e investigação',
+    itens: [
+      { logo: 'jira', name: 'Jira' },
+      { logo: 'chrome', name: 'DevTools' },
+      { icon: 'database', cor: '#336791', name: 'SQL' },
+    ],
+  },
+  {
+    area: 'Automação de testes',
+    itens: [
+      { logo: 'cypress', name: 'Cypress' },
+      { logo: 'selenium', name: 'Selenium' },
+      { logo: 'cucumber', name: 'Cucumber' },
+      { logo: 'javascript', name: 'JavaScript' },
+    ],
+  },
+  {
+    area: 'API, performance e qualidade',
+    itens: [
+      { logo: 'postman', name: 'Postman' },
+      { logo: 'jmeter', name: 'JMeter' },
+      { logo: 'lighthouse', name: 'Lighthouse' },
+    ],
+  },
+  {
+    area: 'Código, CI e nuvem',
+    itens: [
+      { logo: 'github', name: 'Git e GitHub' },
+      { logo: 'githubactions', name: 'GitHub Actions' },
+      { logo: 'docker', name: 'Docker' },
+      { icon: 'cloud', cor: '#FF9900', name: 'AWS' },
+    ],
+  },
 ]
 
 const experiencias = [
@@ -112,10 +136,19 @@ function Cred({ icon, title, sub, boxClass = 'icon-box--white' }) {
   )
 }
 
-function ToolChip({ icon, children }) {
+function Logo({ nome, size = 24 }) {
+  const l = logos[nome]
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill={l.cor} aria-hidden="true">
+      <path d={l.d} />
+    </svg>
+  )
+}
+
+function ToolChip({ logo, children }) {
   return (
     <span className="chip">
-      <Icon name={icon} size={15} style={{ color: 'var(--ac-deep)' }} />
+      <Logo nome={logo} size={14} />
       {children}
     </span>
   )
@@ -240,9 +273,9 @@ export default function Home() {
                 <span className="lbl" style={{ marginRight: 4 }}>
                   Ferramentas
                 </span>
-                <ToolChip icon="devtools">DevTools</ToolChip>
-                <ToolChip icon="code">Cypress</ToolChip>
-                <ToolChip icon="github">GitHub Actions</ToolChip>
+                <ToolChip logo="chrome">DevTools</ToolChip>
+                <ToolChip logo="cypress">Cypress</ToolChip>
+                <ToolChip logo="githubactions">GitHub Actions</ToolChip>
               </div>
               <div className="row" style={{ gap: 10, marginTop: 4 }}>
                 <Link to="/projetos/milky-moo" className="btn btn--primary">
@@ -306,15 +339,15 @@ export default function Home() {
                 <span className="lbl" style={{ marginRight: 4 }}>
                   Ferramentas
                 </span>
-                <ToolChip icon="gauge">JMeter</ToolChip>
-                <ToolChip icon="cloud">Docker</ToolChip>
-                <ToolChip icon="github">GitHub Actions</ToolChip>
+                <ToolChip logo="jmeter">JMeter</ToolChip>
+                <ToolChip logo="docker">Docker</ToolChip>
+                <ToolChip logo="githubactions">GitHub Actions</ToolChip>
               </div>
               <div className="row" style={{ gap: 10, marginTop: 4 }}>
                 <Link to="/projetos/jmeter" className="btn btn--primary">
                   Ver projeto completo →
                 </Link>
-                <a href={links.repoJMeter} className="btn btn--outline">
+                <a href={links.repoJMeter} className="btn btn--outline" target="_blank" rel="noreferrer">
                   <Icon name="github" />
                   GitHub
                 </a>
@@ -359,13 +392,20 @@ export default function Home() {
       {/* Ferramentas */}
       <section id="ferramentas" className="wrap section stack" style={{ gap: 28 }}>
         <SectionHead eyebrow="Ferramentas" title="Com o que eu trabalho" />
-        <div className="grid g-6" style={{ gap: 14 }}>
-          {ferramentas.map((f) => (
-            <div key={f.name} className="card tool">
-              <span className="icon-box icon-box--xl">
-                <Icon name={f.icon} size={26} strokeWidth={1.8} />
-              </span>
-              <span>{f.name}</span>
+        <div className="grid tools">
+          {ferramentas.map((g) => (
+            <div key={g.area} className="card tools__group">
+              <span className="lbl tools__area">{g.area}</span>
+              <ul className="clean tools__list">
+                {g.itens.map((f) => (
+                  <li key={f.name} className="tool">
+                    <span className="tool__logo">
+                      {f.logo ? <Logo nome={f.logo} size={f.logo === 'jmeter' ? 38 : 26} /> : <Icon name={f.icon} size={26} style={{ color: f.cor }} />}
+                    </span>
+                    {f.name}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
@@ -374,27 +414,13 @@ export default function Home() {
       {/* Experiência */}
       <section id="experiencia" style={{ background: 'var(--bg-soft)', borderTop: '1px solid var(--line)' }}>
         <div className="wrap section grid g-3" style={{ gap: 40, alignItems: 'start' }}>
-          <div className="stack" style={{ gap: 20 }}>
+          <div className="stack exp__intro" style={{ gap: 20 }}>
             <SectionHead eyebrow="Experiência" title="Minha trajetória" size="h2-sm">
               <p className="muted" style={{ lineHeight: 1.6 }}>
                 Venho de engenharia de software. Por isso entendo como o produto é construído — e onde ele costuma
                 falhar.
               </p>
             </SectionHead>
-            <div className="card stack" style={{ padding: 20, gap: 14 }}>
-              <Cred icon="graduation" title="Sistemas de Informação" sub="UFMS · conclusão em 2027/1" boxClass="" />
-              <Cred icon="award" title="AWS Certified Cloud Practitioner" sub="Certificação" boxClass="" />
-            </div>
-            <div className="card stack" style={{ padding: 20, gap: 12 }}>
-              <Cred icon="file" title="Currículo completo" sub="PDF" boxClass="" />
-              <a href={links.curriculo} className="btn btn--primary">
-                <Icon name="download" />
-                Baixar currículo
-              </a>
-              <a href={links.linkedin} className="link-accent" style={{ fontSize: 14 }} target="_blank" rel="noreferrer">
-                Ver no LinkedIn →
-              </a>
-            </div>
           </div>
           <div className="span-2 stack" style={{ gap: 14 }}>
             {experiencias.map((e) => (

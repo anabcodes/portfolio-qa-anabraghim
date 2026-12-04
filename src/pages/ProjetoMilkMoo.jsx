@@ -1,14 +1,17 @@
-import { Fragment } from 'react'
 import Icon from '../components/Icon.jsx'
 import {
   SectionHead,
-  CheckList,
   StatusChip,
   SeverityBar,
   SeverityBadge,
   ProjectHeader,
   ProjectFooter,
   Tabs,
+  Kpi,
+  Resumo,
+  Processo,
+  Detalhes,
+  ChamadaRepo,
 } from '../components/ui.jsx'
 import { links } from '../data/site.js'
 
@@ -17,66 +20,43 @@ const relatorio = `${repo}/blob/main/docs/relatorio.md`
 const casosDeTeste = `${repo}/blob/main/docs/casos-de-teste.md`
 
 const bugs = [
-  ['BUG-01', 'O mapa de Encontrar loja carrega com erro e não responde aos cliques', 'Encontrar loja', 'Alta', 'Alta'],
-  ['BUG-02', 'Algumas lojas aparecem com “null, 0, null, null” no lugar do endereço', 'Encontrar loja', 'Média', 'Alta'],
-  ['BUG-03', 'Formulário é enviado com e-mail sem domínio (ex.: a@j)', 'Contato', 'Média', 'Alta'],
-  ['BUG-04', 'Formulário é enviado com WhatsApp inexistente', 'Contato', 'Média', 'Alta'],
-  ['BUG-05', 'Formulário é enviado com nome só com números', 'Contato', 'Baixa', 'Média'],
-  ['BUG-06', 'No celular, voltar dos detalhes do milkshake leva ao topo da lista', 'Cardápio', 'Baixa', 'Média'],
-  ['BUG-07', 'Janela do milkshake não fecha ao clicar fora dela', 'Cardápio', 'Baixa', 'Baixa'],
-]
-
-const casos = [
-  ['CT-01', 'Mapa carrega sem erros e as lojas respondem ao clique', 'Smoke', true],
-  ['CT-02', 'Lojas mostram o endereço completo', 'Smoke', true],
-  ['CT-03', 'Contato recusa e-mail sem domínio', 'Regressão', true],
-  ['CT-04', 'Contato recusa WhatsApp inválido', 'Regressão', true],
-  ['CT-05', 'Contato recusa nome só com números', 'Regressão', true],
-  ['CT-06', '“Voltar para o cardápio” mantém a posição da lista', 'Regressão', true],
-  ['CT-07', 'Janela do milkshake fecha ao clicar fora', 'Só reteste', false],
-]
-
-const porPagina = [
-  ['Contato', 3],
-  ['Encontrar loja', 2],
-  ['Cardápio', 2],
+  ['BUG-01', 'O mapa de Encontrar loja carrega com erro e não responde aos cliques', 'Alta'],
+  ['BUG-02', 'Lojas aparecem com “null, 0, null, null” no lugar do endereço', 'Média'],
+  ['BUG-03', 'Formulário de contato aceita e-mail sem domínio (ex.: a@j)', 'Média'],
+  ['BUG-04', 'Formulário de contato aceita WhatsApp inexistente', 'Média'],
+  ['BUG-05', 'Formulário de contato aceita nome só com números', 'Baixa'],
+  ['BUG-06', 'No celular, voltar de um milkshake leva ao topo da lista', 'Baixa'],
+  ['BUG-07', 'Janela do milkshake não fecha ao clicar fora dela', 'Baixa'],
 ]
 
 const codigo = `dadosInvalidos.forEach(({ ct, bug, campo, valor, descricao }) => {
-  it(\`\${ct}: recusa \${descricao} (\${bug})\`,
-    { tags: ['@regressao', '@bug-aberto'] }, () => {
-      preencherFormulario(dadosValidos)
-      cy.get(\`[name="\${campo}"]\`).clear().type(valor)
-      clicarEmEnviar()
-      cy.validacaoDeveAparecer(campo)
-      cy.formularioNaoDeveTerSidoEnviado()
+  it(\`\${ct}: recusa \${descricao} (\${bug})\`, () => {
+    preencherFormulario(dadosValidos)
+    cy.get(\`[name="\${campo}"]\`).clear().type(valor)
+    clicarEmEnviar()
+    cy.validacaoDeveAparecer(campo)
+    cy.formularioNaoDeveTerSidoEnviado()
   })
 })`
 
-function Stat({ value, label }) {
-  return (
-    <div className="card" style={{ padding: 20 }}>
-      <div className="num" style={{ fontSize: 40 }}>
-        {value}
-      </div>
-      <div className="lbl">{label}</div>
-    </div>
-  )
-}
-
-function MethodCard({ icon, title, children }) {
-  return (
-    <div className="card stack" style={{ padding: 24, gap: 10 }}>
-      <span className="icon-box">
-        <Icon name={icon} size={20} />
-      </span>
-      <h3 style={{ fontSize: 18 }}>{title}</h3>
-      <p className="muted" style={{ lineHeight: 1.6, fontSize: 15 }}>
-        {children}
-      </p>
-    </div>
-  )
-}
+const achados = [
+  {
+    img: 'img/bug-mapa-lojas.png',
+    alt: 'Página Encontrar loja com alerta de erro do Google Maps e o console mostrando os erros',
+    id: 'BUG-01',
+    nivel: 'Alta',
+    titulo: 'O mapa de lojas não funciona',
+    impacto: 'O cliente não consegue encontrar a loja mais próxima. Pelo console, a causa provável é de configuração, não de código.',
+  },
+  {
+    img: 'img/bug-formulario-contato.png',
+    alt: 'Formulário de contato preenchido com nome 111, e-mail a@j e WhatsApp (00) 00000-0000',
+    id: 'BUG-03 a 05',
+    nivel: 'Média',
+    titulo: 'O formulário de contato aceita dados inválidos',
+    impacto: 'A empresa recebe contatos que não consegue responder. Uma única revisão na validação corrige os três bugs.',
+  },
+]
 
 export default function ProjetoMilkMoo() {
   return (
@@ -85,312 +65,175 @@ export default function ProjetoMilkMoo() {
 
       {/* Hero */}
       <section className="p-hero" style={{ background: 'var(--bg-soft)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap stack" style={{ paddingTop: 64, paddingBottom: 56, gap: 22 }}>
+        <div className="wrap stack" style={{ paddingTop: 56, paddingBottom: 48, gap: 22 }}>
           <div className="row" style={{ gap: 8 }}>
             <span className="chip">Teste exploratório</span>
-            <span className="chip">Automação</span>
+            <span className="chip">Automação com Cypress</span>
             <StatusChip done />
           </div>
           <h1>
             Teste exploratório no site da <span className="hi">Milky Moo</span>
           </h1>
-          <p className="lead" style={{ maxWidth: 800 }}>
-            Em 1 hora de teste em 9 páginas, encontrei 7 bugs. O mais grave: o mapa de lojas não funciona. Também
-            descobri que o formulário de contato aceita dados inválidos. Depois, transformei os bugs em casos de teste e
-            automatizei a regressão com Cypress.
+          <p className="lead" style={{ maxWidth: 760 }}>
+            Testei o site como um cliente usaria, encontrei 7 bugs, defini o que corrigir primeiro e automatizei os
+            testes para conferir as correções.
           </p>
-          <div className="note note--white" style={{ maxWidth: 800 }}>
-            <Icon name="info" size={20} style={{ color: 'var(--ac)' }} />
-            <span>
-              <b style={{ color: 'var(--ink)' }}>Projeto independente, sem vínculo com a Milky Moo.</b> Fiz para estudo
-              e portfólio, usando apenas a parte pública do site e dados fictícios.
-            </span>
+          <div className="kpis">
+            <Kpi value="7" label="bugs encontrados, 1 de gravidade alta" />
+            <Kpi value="1 h" label="de teste exploratório em 9 páginas" />
+            <Kpi value="7" label="casos de teste escritos" />
+            <Kpi value="6" label="testes automatizados com Cypress" />
           </div>
           <div className="row" style={{ gap: 12 }}>
             <a href={relatorio} className="btn btn--primary" target="_blank" rel="noreferrer">
               <Icon name="file" />
-              Ler o relatório completo
+              Relatório completo
             </a>
             <a href={repo} className="btn btn--outline" target="_blank" rel="noreferrer">
               <Icon name="github" />
-              Ver código no GitHub
+              Código no GitHub
             </a>
           </div>
-          <div className="row muted" style={{ gap: '10px 28px', fontSize: 14, paddingTop: 8 }}>
-            <span><b style={{ color: 'var(--ink)' }}>Data</b> 03/12/2026</span>
-            <span><b style={{ color: 'var(--ink)' }}>Ambiente</b> Produção (site público)</span>
-            <span><b style={{ color: 'var(--ink)' }}>Navegador</b> Edge · desktop e mobile</span>
-            <span><b style={{ color: 'var(--ink)' }}>Ferramentas</b> DevTools · Cypress · GitHub Actions</span>
-          </div>
+          <p className="muted" style={{ fontSize: 13 }}>
+            Projeto independente, sem vínculo com a Milky Moo. Usei só a parte pública do site e dados fictícios.
+          </p>
         </div>
         <Tabs
           items={[
-            { id: 'resultado', label: 'Resultado' },
-            { id: 'achados', label: 'Principais achados' },
-            { id: 'bugs', label: 'Todos os bugs' },
-            { id: 'automacao', label: 'Casos de teste e automação' },
-            { id: 'como', label: 'Como eu testei' },
+            { id: 'resumo', label: 'Resumo' },
+            { id: 'processo', label: 'Processo' },
+            { id: 'achados', label: 'Achados' },
+            { id: 'automacao', label: 'Automação' },
           ]}
         />
       </section>
 
-      {/* 01 Resultado */}
-      <section id="resultado" className="wrap section-sm stack" style={{ gap: 24 }}>
-        <SectionHead eyebrow="01 · Resultado" title="O teste em números" size="h2-sm" />
-        <div className="grid g-4 keep-2" style={{ gap: 16 }}>
-          <Stat value="7" label="bugs encontrados" />
-          <Stat value="1h" label="de teste em 9 páginas" />
-          <Stat value="7" label="casos de teste criados" />
-          <Stat value="6" label="testes automatizados" />
-        </div>
-        <div className="grid g-2" style={{ gap: 16 }}>
-          <div className="card stack" style={{ padding: 24, gap: 16 }}>
-            <span style={{ fontWeight: 600 }}>Bugs por gravidade</span>
-            <SeverityBar counts={{ alta: 1, media: 3, baixa: 3 }} height={14} />
-          </div>
-          <div className="card stack" style={{ padding: 24, gap: 14 }}>
-            <span style={{ fontWeight: 600 }}>Bugs por página</span>
-            <div className="bars">
-              {porPagina.map(([pagina, n]) => (
-                <Fragment key={pagina}>
-                  <span>{pagina}</span>
-                  <div className="bar">
-                    <div style={{ width: `${(n / 3) * 100}%` }} />
-                  </div>
-                  <b>{n}</b>
-                </Fragment>
-              ))}
-            </div>
-            <span className="lbl">As outras 6 páginas não tiveram bugs.</span>
-          </div>
+      {/* 01 Resumo */}
+      <section id="resumo" className="wrap section-sm stack" style={{ gap: 24 }}>
+        <SectionHead eyebrow="01 · Em resumo" title="O projeto em 30 segundos" size="h2-sm" />
+        <Resumo
+          itens={[
+            ['target', 'O desafio', 'Avaliar a qualidade do site de uma rede de milkshakes do ponto de vista do cliente, no computador e no celular.'],
+            ['search', 'O que eu fiz', 'Explorei o site, documentei cada falha com evidência, priorizei pelo impacto no negócio e automatizei a regressão.'],
+            ['check', 'O resultado', 'Uma lista clara do que corrigir primeiro e uma suíte de testes pronta para confirmar cada correção.'],
+          ]}
+        />
+      </section>
+
+      {/* 02 Processo */}
+      <section id="processo" className="band">
+        <div className="wrap section-md stack" style={{ gap: 28 }}>
+          <SectionHead eyebrow="02 · Processo" title="Da exploração ao teste automático" size="h2-sm" />
+          <Processo
+            passos={[
+              ['Explorar', '1 hora em 9 páginas, no computador e no celular, com dados inválidos e o console aberto.'],
+              ['Documentar', '7 bugs com passos, resultado esperado × obtido e evidência.'],
+              ['Priorizar', 'Ordem de correção pelo impacto no negócio, não só pela gravidade técnica.'],
+              ['Escrever casos', 'Cada bug virou um caso de teste, separado em smoke e regressão.'],
+              ['Automatizar', '6 casos em Cypress, rodando no GitHub Actions quando eu disparo.'],
+            ]}
+          />
         </div>
       </section>
 
-      {/* 02 Achados */}
-      <section id="achados" className="band">
-        <div className="wrap section-md stack" style={{ gap: 24 }}>
-          <SectionHead eyebrow="02 · Principais achados" title="O que mais afeta o negócio" size="h2-sm" />
-          <div className="grid g-2" style={{ gap: 16, alignItems: 'start' }}>
-            <article className="card finding" style={{ overflow: 'hidden' }}>
-              <img
-                src={`${import.meta.env.BASE_URL}img/bug-mapa-lojas.png`}
-                alt="Página Encontrar loja com alerta de erro do Google Maps e o console mostrando os erros"
-              />
+      {/* 03 Achados */}
+      <section id="achados" className="wrap section-sm stack" style={{ gap: 24 }}>
+        <SectionHead eyebrow="03 · Principais achados" title="O que mais afeta o negócio" size="h2-sm" />
+        <div className="grid g-2" style={{ gap: 16, alignItems: 'start' }}>
+          {achados.map((a) => (
+            <article key={a.id} className="card finding" style={{ overflow: 'hidden' }}>
+              <img src={`${import.meta.env.BASE_URL}${a.img}`} alt={a.alt} />
               <div className="stack" style={{ padding: 22, gap: 10 }}>
                 <div className="row" style={{ gap: 8 }}>
-                  <span className="lbl">BUG-01</span>
-                  <SeverityBadge level="Alta" />
+                  <span className="lbl">{a.id}</span>
+                  <SeverityBadge level={a.nivel} />
                 </div>
-                <h3 style={{ fontSize: 19, lineHeight: 1.3 }}>
-                  O mapa de lojas carrega com erro e não responde aos cliques
-                </h3>
-                <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-                  <b>Impacto:</b> o cliente não consegue achar a loja pelo mapa.
-                </p>
-                <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>
-                  O console do DevTools mostrou a causa provável: o faturamento do Google Cloud desativado. A correção é
-                  de configuração, não de código.
-                </p>
+                <h3 style={{ fontSize: 19, lineHeight: 1.3 }}>{a.titulo}</h3>
+                <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-2)' }}>{a.impacto}</p>
               </div>
             </article>
-            <article className="card finding" style={{ overflow: 'hidden' }}>
-              <img
-                src={`${import.meta.env.BASE_URL}img/bug-formulario-contato.png`}
-                alt="Formulário de contato preenchido com nome 111, e-mail a@j e WhatsApp (00) 00000-0000"
-              />
-              <div className="stack" style={{ padding: 22, gap: 10 }}>
-                <div className="row" style={{ gap: 8 }}>
-                  <span className="lbl">BUG-03 a 05</span>
-                  <SeverityBadge level="Média" />
-                </div>
-                <h3 style={{ fontSize: 19, lineHeight: 1.3 }}>
-                  O formulário de contato aceita e-mail, WhatsApp e nome inválidos
-                </h3>
-                <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-                  <b>Impacto:</b> a empresa recebe contatos aos quais não consegue responder.
-                </p>
-                <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>
-                  Uma única revisão na validação do formulário corrige os três bugs.
-                </p>
-              </div>
-            </article>
+          ))}
+        </div>
+        <div className="card stack" style={{ padding: 22, gap: 14 }}>
+          <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+            <b>Os 7 bugs por gravidade</b>
+            <span className="lbl">Prioridade recomendada: mapa de lojas → formulário → cardápio</span>
           </div>
-          <div className="card grid g-3" style={{ padding: 24, gap: 24 }}>
-            <div className="span-3">
-              <span style={{ fontWeight: 600, fontSize: 16 }}>O que eu recomendei corrigir primeiro</span>
-            </div>
-            {[
-              ['1º', 'Encontrar loja', 'BUG-01 e 02: afetam a função principal da página.'],
-              ['2º', 'Contato', 'BUG-03, 04 e 05: uma revisão na validação resolve os três.'],
-              [
-                '3º',
-                'Cardápio e melhorias',
-                'BUG-06 e 07, mais 2 melhorias que sugeri: exigir um tamanho mínimo na mensagem e indicar os campos obrigatórios. Melhoram a experiência, mas não impedem o uso.',
-              ],
-            ].map(([ordem, titulo, texto]) => (
-              <div key={ordem} className="stack" style={{ gap: 6 }}>
-                <span className="num" style={{ fontSize: 22, color: 'var(--ac)' }}>
-                  {ordem}
-                </span>
-                <b>{titulo}</b>
-                <p className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
-                  {texto}
-                </p>
-              </div>
-            ))}
+          <SeverityBar counts={{ alta: 1, media: 3, baixa: 3 }} height={14} />
+        </div>
+        <Detalhes titulo="Ver a lista dos 7 bugs">
+          <div className="table-box">
+            <table className="table" style={{ minWidth: 560 }}>
+              <tbody>
+                {bugs.map(([id, desc, nivel]) => (
+                  <tr key={id}>
+                    <td className="muted nowrap">{id}</td>
+                    <td>{desc}</td>
+                    <td>
+                      <SeverityBadge level={nivel} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </section>
-
-      {/* 03 Bugs */}
-      <section id="bugs" className="wrap section-sm stack" style={{ gap: 24 }}>
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
-          <SectionHead eyebrow="03 · Todos os bugs" title="7 bugs documentados" size="h2-sm" />
-          <a href={relatorio} className="link-accent" target="_blank" rel="noreferrer">
-            Passo a passo e evidências no relatório →
-          </a>
-        </div>
-        <div className="card table-box">
-          <table className="table" style={{ minWidth: 760 }}>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Bug</th>
-                <th>Página</th>
-                <th>Gravidade</th>
-                <th>Prioridade</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bugs.map(([id, desc, pagina, grav, prio]) => (
-                <tr key={id}>
-                  <td className="muted nowrap">{id}</td>
-                  <td>{desc}</td>
-                  <td className="nowrap">{pagina}</td>
-                  <td>
-                    <SeverityBadge level={grav} />
-                  </td>
-                  <td>{prio}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="muted" style={{ fontSize: 14 }}>
-          Cada bug tem passos para reproduzir, resultado esperado × obtido, ambiente e evidência (print, GIF ou
-          console).
-        </p>
+        </Detalhes>
       </section>
 
       {/* 04 Automação */}
       <section id="automacao" className="band">
         <div className="wrap section-md stack" style={{ gap: 24 }}>
-          <SectionHead eyebrow="04 · Casos de teste e automação" title="Do bug ao teste automático" size="h2-sm">
-            <p className="muted" style={{ fontSize: 17, lineHeight: 1.6, maxWidth: 760 }}>
-              Cada bug virou um caso de teste. Escolhi quais entram no smoke (o mais crítico) e na regressão, e
-              automatizei 6 deles com Cypress para conferir as correções sempre que precisar.
-            </p>
-          </SectionHead>
-          <div className="grid g-5" style={{ gap: 20, alignItems: 'start' }}>
-            <div className="card table-box span-3">
-              <table className="table" style={{ minWidth: 560 }}>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Caso de teste</th>
-                    <th>Suíte</th>
-                    <th>Execução</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {casos.map(([id, desc, suite, auto]) => (
-                    <tr key={id}>
-                      <td className="muted">{id}</td>
-                      <td>{desc}</td>
-                      <td>{suite}</td>
-                      <td>
-                        {auto ? (
-                          <span className="row" style={{ gap: 6, color: 'var(--ac)', fontWeight: 600, flexWrap: 'nowrap' }}>
-                            <Icon name="code" size={15} />
-                            Cypress
-                          </span>
-                        ) : (
-                          <span className="muted">Manual</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <SectionHead eyebrow="04 · Automação" title="Testes que confirmam cada correção" size="h2-sm" />
+          <div className="grid g-2" style={{ gap: 20, alignItems: 'start' }}>
+            <div className="stack" style={{ gap: 14 }}>
+              <div className="grid g-3 keep-3" style={{ gap: 12 }}>
+                <Kpi value="2" label="no smoke" />
+                <Kpi value="4" label="na regressão" />
+                <Kpi value="1" label="reteste manual" />
+              </div>
+              <ul className="clean stack" style={{ gap: 12, fontSize: 15, lineHeight: 1.55 }}>
+                <li>
+                  <b>Seguro para a empresa:</b> o Cypress bloqueia o envio do formulário. A loja não recebe mensagens
+                  falsas.
+                </li>
+                <li>
+                  <b>Falha de propósito:</b> enquanto o bug existir, o teste falha. Quando passar, o bug foi corrigido.
+                </li>
+                <li>
+                  <b>Sob demanda:</b> roda no GitHub Actions só quando eu disparo, sem acessos automáticos ao site.
+                </li>
+              </ul>
             </div>
-            <div className="card stack span-2" style={{ padding: 20, gap: 12 }}>
-              <span style={{ fontWeight: 600 }}>Decisões da automação</span>
-              <CheckList
-                small
-                items={[
-                  <>
-                    <b>Nenhum formulário é enviado de verdade.</b> Como o teste roda no site em produção, o Cypress
-                    bloqueia o envio e só confere se o site tentou enviar. Assim, a loja não recebe mensagens falsas nem
-                    tráfego gerado só para teste.
-                  </>,
-                  <>
-                    <b>Testes dos bugs abertos falham de propósito:</b> eles checam o comportamento correto, então a
-                    falha mostra que o bug continua lá.
-                  </>,
-                  <>
-                    <b>Roda no GitHub Actions só quando eu disparo</b>, escolhendo smoke ou regressão, para não gerar
-                    acessos automáticos ao site de uma empresa real.
-                  </>,
-                ]}
-              />
+            <div className="code">
+              <div className="code__bar">
+                <span>cypress/e2e/contato.cy.js</span>
+                <span>CT-03 a CT-05</span>
+              </div>
+              <pre>{codigo}</pre>
             </div>
           </div>
-          <div className="code">
-            <div className="code__bar">
-              <span>cypress/e2e/contato.cy.js</span>
-              <span>CT-03 a CT-05</span>
-            </div>
-            <pre>{codigo}</pre>
-          </div>
-          <a href={casosDeTeste} className="link-accent" style={{ fontSize: 15, alignSelf: 'flex-start' }} target="_blank" rel="noreferrer">
-            Ver os casos de teste completos →
-          </a>
         </div>
       </section>
 
-      {/* 05 Como */}
-      <section id="como" className="wrap section-md stack" style={{ gap: 24 }}>
-        <SectionHead eyebrow="05 · Como eu testei" title="Missão, escopo e método" size="h2-sm" />
-        <div className="grid g-3" style={{ gap: 16 }}>
-          <MethodCard icon="target" title="Missão">
-            Explorar as páginas públicas do site, no desktop e no celular, com dados inválidos e caminhos alternativos,
-            para achar falhas de validação, navegação e integração.
-          </MethodCard>
-          <MethodCard icon="search" title="Método">
-            Teste manual e exploratório, de caixa preta. Testei campos vazios e dados inválidos, a responsividade e os
-            erros no console do DevTools.
-          </MethodCard>
-          <MethodCard icon="devtools" title="Escopo">
-            9 páginas, como visitante. Fora do escopo: o portal de franquias, que é outro sistema. Usei só dados
-            fictícios nos formulários.
-          </MethodCard>
-        </div>
-        <div className="card grid g-2" style={{ padding: 24, gap: '12px 32px' }}>
-          <span className="span-2" style={{ fontWeight: 600 }}>
-            Limitações e próximos passos
-          </span>
-          <CheckList small items={['O celular foi simulado no navegador do computador.', 'Usei apenas o Microsoft Edge.']} />
-          <CheckList
-            small
-            items={[
-              'Retestar os 7 bugs após as correções.',
-              'Testar num celular real, no Chrome e no Safari, e explorar o portal de franquias.',
-            ]}
-          />
-        </div>
-        <p className="muted" style={{ fontSize: 13 }}>
-          Projeto independente, sem vínculo com a Milky Moo. Usei apenas a interface pública do site.
-        </p>
+      {/* Chamada para o repositório */}
+      <section className="wrap section-sm">
+        <ChamadaRepo
+          titulo="Quer ver os detalhes?"
+          texto="No repositório estão o relatório com passo a passo e evidências de cada bug, os casos de teste completos e o código da automação."
+        >
+          <a href={relatorio} className="btn btn--primary" target="_blank" rel="noreferrer">
+            <Icon name="file" />
+            Relatório
+          </a>
+          <a href={casosDeTeste} className="btn btn--outline" target="_blank" rel="noreferrer">
+            <Icon name="clipboard" />
+            Casos de teste
+          </a>
+          <a href={repo} className="btn btn--outline" target="_blank" rel="noreferrer">
+            <Icon name="github" />
+            Código
+          </a>
+        </ChamadaRepo>
       </section>
 
       <ProjectFooter label="Próximo projeto" to="/projetos/jmeter" title="Até onde este portfólio aguenta?" />

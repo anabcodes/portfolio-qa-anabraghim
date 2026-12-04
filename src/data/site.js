@@ -6,5 +6,5 @@ export const links = {
   github: 'https://github.com/anabcodes',
   repoMilkMoo: 'https://github.com/anabcodes/teste-exploratorio-no-site-da-milky-moo',
   repoJMeter: 'https://github.com/anabcodes/testes-performance',
-  foto: null, // ex.: '/img/foto.jpg'
+  foto: `${import.meta.env.BASE_URL}img/foto.webp`,
 }
