@@ -3,18 +3,20 @@ import Icon from '../components/Icon.jsx'
 import { SectionHead, StatusChip, ProjectHeader, ProjectFooter, Tabs } from '../components/ui.jsx'
 import { links } from '../data/site.js'
 
-// Placeholders [entre colchetes]: preencha quando rodar os testes.
+// Números da execução de 04/12/2026 (repositório testes-performance, resultados/resumo.json).
 const info = [
-  ['Ferramenta', 'JMeter [versão]'],
-  ['Alvo', '[URL do portfólio]'],
-  ['Hospedagem', '[Vercel · Netlify · …]'],
-  ['Executado em', '[data]'],
+  ['Ferramenta', 'JMeter 5.6.3 · Docker'],
+  ['Alvo', 'Cópia local do portfólio (nginx, 1 CPU)'],
+  ['Hospedagem', 'GitHub Pages'],
+  ['Executado em', '04/12/2026'],
 ]
 
+const LIMITE_P95 = 800
+
 const criterios = [
-  ['Tempo de resposta', 'p95 < [N] ms', '95% das requisições abaixo do limite.'],
-  ['Taxa de erro', '< [N]%', 'Respostas HTTP 4xx/5xx ou timeouts.'],
-  ['Vazão mínima', '[N] req/s', 'Sustentada durante o teste de carga.'],
+  ['Tempo de resposta', `p95 < ${LIMITE_P95} ms`, '95% das requisições abaixo do limite.'],
+  ['Taxa de erro', '< 1%', 'Respostas 5xx, timeouts e falhas de verificação.'],
+  ['Vazão mínima', '35 req/s', 'Sustentada durante o teste de carga.'],
 ]
 
 const cenarios = [
@@ -28,9 +30,9 @@ const cenarios = [
       </>
     ),
     dados: [
-      ['Usuários', '[N]'],
-      ['Ramp-up', '[N] s'],
-      ['Duração', '[N] min'],
+      ['Usuários', '50'],
+      ['Ramp-up', '60 s'],
+      ['Duração', '5 min'],
     ],
   },
   {
@@ -45,8 +47,8 @@ const cenarios = [
       />
     ),
     dados: [
-      ['Degraus', '[N] → [N]'],
-      ['A cada', '[N] min'],
+      ['Degraus', '100 → 1.500'],
+      ['A cada', '2,5 min'],
       ['Até', 'ruptura'],
     ],
   },
@@ -57,31 +59,135 @@ const cenarios = [
       <path d="M0 58 L80 58 L92 6 L108 6 L120 58 L200 58" fill="none" stroke="var(--ac)" strokeWidth="2.5" />
     ),
     dados: [
-      ['Base', '[N]'],
-      ['Pico', '[N] em [N] s'],
-      ['Duração', '[N] min'],
+      ['Base', '50'],
+      ['Pico', '550 em 10 s'],
+      ['Duração', '5 min'],
     ],
   },
 ]
 
+// [cenário, usuários, média, p95, vazão, erros, status, rótulo]
 const resultados = [
-  ['Carga', 'ok', '[Atendeu]'],
-  ['Estresse', 'fail', '[Não atendeu]'],
-  ['Pico', 'tbd', '[A definir]'],
+  ['Carga', '50', '2 ms', '8 ms', '38,6 req/s', '0%', 'ok', 'Atendeu'],
+  ['Estresse · capacidade', '800', '40 ms', '278 ms', '602,6 req/s', '0%', 'ok', 'Atendeu'],
+  ['Estresse · degradação', '1.000', '526 ms', '1.699 ms', '550,3 req/s', '0%', 'fail', 'Não atendeu'],
+  ['Estresse · ruptura', '1.500', '1.560 ms', '5.799 ms', '524,2 req/s', '1,3%', 'fail', 'Não atendeu'],
+  ['Pico', '550', '2 ms', '7 ms', '358,4 req/s', '0%', 'ok', 'Atendeu'],
 ]
+
+// p95 por degrau do estresse: antes (gzip a cada requisição) e depois (arquivos pré-comprimidos)
+const estresse = [
+  { u: 100, p95: 8 },
+  { u: 200, p95: 8 },
+  { u: 400, p95: 8 },
+  { u: 600, p95: 7 },
+  { u: 800, p95: 278 },
+  { u: 1000, p95: 1699 },
+  { u: 1200, p95: 2301 },
+  { u: 1500, p95: 5799 },
+]
+const experimento = [
+  { u: 800, p95: 2 },
+  { u: 1000, p95: 2 },
+  { u: 1200, p95: 2 },
+  { u: 1500, p95: 2 },
+]
+const DEGRADACAO = 1000
 
 const analise = [
-  ['Conclusão', '[suporta o uso esperado com folga; degrada a partir de [N] usuários.]'],
-  ['Possível gargalo', '[imagens sem compressão aumentam o tempo da página inicial.]'],
-  ['Recomendação', '[cache de assets e novo teste para comparar antes × depois.]'],
+  [
+    'Conclusão',
+    'Suporta o uso esperado com muita folga: p95 de 8 ms com 50 usuários simultâneos. Aguenta até 800 usuários dentro do critério e degrada a partir de 1.000, quando a CPU chega a 100% e a vazão trava em cerca de 550 req/s. O pico de 550 usuários passou sem erros e o site se recuperou na hora.',
+  ],
+  [
+    'Gargalo encontrado',
+    'O servidor comprimia o arquivo JavaScript com gzip a cada requisição, e isso consumia a CPU. Para provar, repeti o estresse com os arquivos já comprimidos: com 1.500 usuários, o p95 caiu de 5,8 s para 2 ms e a CPU de 97% para 27%.',
+  ],
+  [
+    'Recomendações',
+    'Comprimir os arquivos no build. Corrigir as páginas de projeto, que respondem HTTP 404 no GitHub Pages e atrapalham buscadores e previews de link. Converter as capturas em PNG, que são 92% do peso de uma visita, para WebP.',
+  ],
 ]
 
-const terminal = `git clone [url-do-repositorio]
-cd [pasta-do-projeto]
+const terminal = `git clone ${links.repoJMeter}
+cd testes-performance
 
-jmeter -n -t carga.jmx \\
-  -l resultados/carga.jtl \\
-  -e -o relatorio/carga`
+# sobe o alvo e roda o JMeter em Docker
+scripts/rodar.sh carga
+
+# por baixo, o comando do JMeter:
+jmeter -n -t jmeter/plano.jmx \\
+  -l resultados.jtl \\
+  -e -o relatorio \\
+  -Jusuarios=50 -Jrampup=60 -Jduracao=300`
+
+// Gráfico p95 × usuários: escala fixa nos dados medidos
+const G = { x0: 80, x1: 960, y0: 220, y1: 24, maxU: 1500, maxP: 6400 }
+const gx = (u) => G.x0 + (u / G.maxU) * (G.x1 - G.x0)
+const gy = (p) => G.y0 - (p / G.maxP) * (G.y0 - G.y1)
+const pontos = (lista) => lista.map((p) => `${gx(p.u)},${gy(p.p95)}`).join(' ')
+const fmt = (n) => n.toLocaleString('pt-BR')
+
+function GraficoEstresse() {
+  return (
+    <svg
+      viewBox="0 0 1000 260"
+      style={{ width: '100%', minWidth: 560, height: 260 }}
+      role="img"
+      aria-label={`p95 por degrau de usuários. Compressão a cada requisição: ${estresse
+        .map((p) => `${fmt(p.u)} usuários ${fmt(p.p95)} ms`)
+        .join(', ')}. Com arquivos pré-comprimidos: 2 ms de 800 a 1.500 usuários.`}
+      fontFamily="Inter, sans-serif"
+    >
+      {[0, 2000, 4000, 6000].map((v) => (
+        <g key={v}>
+          <line x1={G.x0} y1={gy(v)} x2={G.x1} y2={gy(v)} stroke="#E2E8F0" />
+          <text x={G.x0 - 10} y={gy(v) + 4} textAnchor="end" fontSize="12" fill="#475569">
+            {fmt(v)} ms
+          </text>
+        </g>
+      ))}
+      {estresse.map((p) => (
+        <text key={p.u} x={gx(p.u)} y={245} textAnchor="middle" fontSize="12" fill="#475569">
+          {fmt(p.u)}
+        </text>
+      ))}
+      <text x={G.x1} y={259} textAnchor="end" fontSize="12" fill="#475569">
+        usuários →
+      </text>
+
+      <line x1={G.x0} y1={gy(LIMITE_P95)} x2={G.x1} y2={gy(LIMITE_P95)} stroke="#C2410C" strokeDasharray="6 6" />
+      <text x={G.x0 + 8} y={gy(LIMITE_P95) - 8} fontSize="13" fill="#9A3412">
+        limite p95 · {LIMITE_P95} ms
+      </text>
+
+      <line x1={gx(DEGRADACAO)} y1={G.y1} x2={gx(DEGRADACAO)} y2={G.y0} stroke="#94A3B8" strokeDasharray="3 5" />
+      <text x={gx(DEGRADACAO) - 8} y={G.y1 + 12} textAnchor="end" fontSize="13" fill="#334155">
+        ponto de degradação · {fmt(DEGRADACAO)} usuários
+      </text>
+
+      <polyline points={pontos(estresse)} fill="none" stroke="var(--ac)" strokeWidth="2.5" strokeLinejoin="round" />
+      {estresse.map((p) => (
+        <circle key={p.u} cx={gx(p.u)} cy={gy(p.p95)} r="5" fill="var(--ac)" stroke="#fff" strokeWidth="2">
+          <title>{`${fmt(p.u)} usuários: p95 ${fmt(p.p95)} ms`}</title>
+        </circle>
+      ))}
+      <text x={gx(1500) - 10} y={gy(5799) + 4} textAnchor="end" fontSize="13" fontWeight="600" fill="#0F172A">
+        5.799 ms
+      </text>
+
+      <polyline points={pontos(experimento)} fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinejoin="round" />
+      {experimento.map((p) => (
+        <rect key={p.u} x={gx(p.u) - 5} y={gy(p.p95) - 5} width="10" height="10" rx="2" fill="#2563EB" stroke="#fff" strokeWidth="2">
+          <title>{`${fmt(p.u)} usuários com arquivos pré-comprimidos: p95 ${p.p95} ms`}</title>
+        </rect>
+      ))}
+      <text x={gx(1500) - 10} y={gy(2) - 12} textAnchor="end" fontSize="13" fontWeight="600" fill="#0F172A">
+        2 ms pré-comprimido
+      </text>
+    </svg>
+  )
+}
 
 export default function ProjetoJMeter() {
   return (
@@ -94,20 +200,21 @@ export default function ProjetoJMeter() {
           <div className="row" style={{ gap: 8 }}>
             <span className="chip">Performance</span>
             <span className="chip">Apache JMeter</span>
-            <StatusChip done={false} />
+            <StatusChip done />
           </div>
           <h1 style={{ maxWidth: 860 }}>
             Carga, estresse e pico <span className="hi">neste portfólio</span>
           </h1>
           <p className="lead" style={{ maxWidth: 760 }}>
-            Simulei muitos acessos ao mesmo tempo com o JMeter para medir a velocidade do site e descobrir o seu limite.
+            Simulei muitos acessos ao mesmo tempo com o JMeter para medir a velocidade do site, descobrir o seu limite e
+            entender o que o deixa lento.
           </p>
           <div className="note note--accent" style={{ maxWidth: 860 }}>
             <Icon name="info" size={20} />
             <span>
-              Executado em produção por ser o meu próprio site e não ter usuários impactados. Em um projeto real, testes
-              de performance rodam em <b>homologação</b>, com ambiente equivalente ao de produção, janela combinada com o
-              time e monitoramento ativo.
+              O portfólio fica no GitHub Pages. Estressar esse endereço mediria a infraestrutura do GitHub, não o site.
+              Por isso montei uma <b>homologação local</b>: o mesmo build que está no ar, num servidor nginx com 1 CPU,
+              configurado para se comportar como o Pages. Produção recebeu só um teste de fumaça, com 1 usuário.
             </span>
           </div>
           <div className="grid g-4 keep-2" style={{ gap: 16, marginTop: 4 }}>
@@ -157,7 +264,7 @@ export default function ProjetoJMeter() {
         <div className="wrap section-md stack" style={{ gap: 24 }}>
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
             <SectionHead eyebrow="02 · Plano de teste" title="Três cenários, um objetivo cada" size="h2-sm" />
-            <a href="#" className="btn btn--outline">
+            <a href={`${import.meta.env.BASE_URL}plano.jmx`} download="plano.jmx" className="btn btn--outline">
               <Icon name="download" />
               Baixar plano (.jmx)
             </a>
@@ -183,8 +290,9 @@ export default function ProjetoJMeter() {
             ))}
           </div>
           <p className="muted" style={{ fontSize: 15, lineHeight: 1.6 }}>
-            Requisições do plano: [página inicial · página de projeto · arquivo do currículo]. Pausa entre ações de [N]
-            s para simular leitura.
+            Cada usuário virtual faz uma visita: página inicial, JavaScript e CSS, página de projeto com duas imagens e
+            outra página de projeto. Entre as páginas há uma pausa de 2 a 4 s para simular leitura. Os endereços do JS e
+            do CSS mudam a cada deploy, então o plano os extrai do HTML em vez de deixá-los fixos.
           </p>
         </div>
       </section>
@@ -206,14 +314,14 @@ export default function ProjetoJMeter() {
               </tr>
             </thead>
             <tbody>
-              {resultados.map(([nome, status, label]) => (
+              {resultados.map(([nome, usuarios, media, p95, vazao, erros, status, label]) => (
                 <tr key={nome}>
                   <td style={{ fontWeight: 600 }}>{nome}</td>
-                  <td>[N]</td>
-                  <td>[N] ms</td>
-                  <td>[N] ms</td>
-                  <td>[N] req/s</td>
-                  <td>[N]%</td>
+                  <td>{usuarios}</td>
+                  <td>{media}</td>
+                  <td>{p95}</td>
+                  <td>{vazao}</td>
+                  <td>{erros}</td>
                   <td>
                     <span className={`badge badge--${status}`}>{label}</span>
                   </td>
@@ -223,33 +331,25 @@ export default function ProjetoJMeter() {
           </table>
         </div>
         <div className="card stack" style={{ padding: 24, gap: 14 }}>
-          <span style={{ fontWeight: 600 }}>Tempo de resposta (p95) × usuários simultâneos</span>
+          <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+            <span style={{ fontWeight: 600 }}>Tempo de resposta (p95) × usuários simultâneos</span>
+            <div className="row" style={{ gap: 16, fontSize: 13, color: 'var(--muted)' }}>
+              <span className="row" style={{ gap: 6 }}>
+                <svg width="10" height="10" aria-hidden="true">
+                  <circle cx="5" cy="5" r="5" fill="var(--ac)" />
+                </svg>
+                compressão a cada requisição
+              </span>
+              <span className="row" style={{ gap: 6 }}>
+                <svg width="10" height="10" aria-hidden="true">
+                  <rect width="10" height="10" rx="2" fill="#2563EB" />
+                </svg>
+                arquivos pré-comprimidos
+              </span>
+            </div>
+          </div>
           <div style={{ overflowX: 'auto' }}>
-            <svg
-              viewBox="0 0 1000 260"
-              style={{ width: '100%', minWidth: 560, height: 260 }}
-              role="img"
-              aria-label="Curva ilustrativa: tempo de resposta estável e subindo rápido após o limite"
-              fontFamily="Inter, sans-serif"
-            >
-              <line x1="60" y1="20" x2="60" y2="220" stroke="#E2E8F0" />
-              <line x1="60" y1="220" x2="980" y2="220" stroke="#E2E8F0" />
-              <line x1="60" y1="120" x2="980" y2="120" stroke="#EA580C" strokeDasharray="6 6" />
-              <text x="975" y="110" textAnchor="end" fontSize="13" fill="#9A3412">
-                limite p95 · [N] ms
-              </text>
-              <path d="M60 200 C 250 196, 450 188, 600 170 S 820 80, 960 30" fill="none" stroke="var(--ac)" strokeWidth="3" />
-              <line x1="690" y1="20" x2="690" y2="220" stroke="#94A3B8" strokeDasharray="3 5" />
-              <text x="698" y="40" fontSize="13" fill="#334155">
-                ponto de degradação · [N] usuários
-              </text>
-              <text x="60" y="245" fontSize="12" fill="#475569">
-                0
-              </text>
-              <text x="980" y="245" textAnchor="end" fontSize="12" fill="#475569">
-                usuários →
-              </text>
-            </svg>
+            <GraficoEstresse />
           </div>
         </div>
       </section>
@@ -274,8 +374,8 @@ export default function ProjetoJMeter() {
         <div className="stack" style={{ gap: 14 }}>
           <SectionHead eyebrow="05 · Como reproduzir" title="Rodando o teste na sua máquina" size="h2-sm" />
           <p className="muted" style={{ lineHeight: 1.6 }}>
-            Execução em modo não gráfico (recomendado para testes de carga), gerando o relatório HTML do JMeter ao
-            final.
+            Só precisa de Docker e Node.js: o JMeter e o servidor alvo rodam em containers. O JMeter roda em modo não
+            gráfico, o recomendado para testes de carga, e gera o relatório HTML ao final.
           </p>
           <div className="stack" style={{ gap: 8, fontSize: 14, color: 'var(--ink-2)' }}>
             <div>
@@ -287,6 +387,9 @@ export default function ProjetoJMeter() {
             </div>
             <div>
               <code className="inline">-e -o</code> gera o dashboard HTML na pasta indicada
+            </div>
+            <div>
+              <code className="inline">-J</code> parâmetros do cenário (usuários, ramp-up, duração)
             </div>
           </div>
         </div>

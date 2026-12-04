@@ -273,7 +273,7 @@ export default function Home() {
             <div className="project__main">
               <div className="row" style={{ gap: 8 }}>
                 <span className="chip">Teste de performance</span>
-                <StatusChip done={false} />
+                <StatusChip done />
               </div>
               <h3>Até onde este portfólio aguenta?</h3>
               <p className="muted" style={{ lineHeight: 1.6, fontSize: 17 }}>
@@ -295,6 +295,10 @@ export default function Home() {
                       <b>Teste de pico:</b> simulei um salto repentino de acessos, como após uma divulgação, para ver se
                       o site aguenta e se recupera
                     </>,
+                    <>
+                      <b>Análise do gargalo:</b> descobri o que deixa o site lento e provei a correção com um teste antes ×
+                      depois
+                    </>,
                   ]}
                 />
               </div>
@@ -303,6 +307,8 @@ export default function Home() {
                   Ferramentas
                 </span>
                 <ToolChip icon="gauge">JMeter</ToolChip>
+                <ToolChip icon="cloud">Docker</ToolChip>
+                <ToolChip icon="github">GitHub Actions</ToolChip>
               </div>
               <div className="row" style={{ gap: 10, marginTop: 4 }}>
                 <Link to="/projetos/jmeter" className="btn btn--primary">
@@ -317,13 +323,14 @@ export default function Home() {
             <div className="project__side">
               <span style={{ fontWeight: 600, fontSize: 15 }}>Resultado</span>
               <div className="grid g-2 keep-2" style={{ gap: 10 }}>
-                <Stat value="[N]" label="acessos simultâneos" />
-                <Stat value="[N] ms" label="tempo de resposta" />
+                <Stat value="800" label="acessos simultâneos dentro do limite" />
+                <Stat value="8 ms" label="tempo de resposta (p95) no uso esperado" />
               </div>
-              <Stat value="[N]%" label="taxa de erro" />
+              <Stat value="0%" label="taxa de erro na carga e no pico" />
               <p className="row" style={{ gap: 8, fontSize: 13, lineHeight: 1.5, color: 'var(--ac-deep)', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <Icon name="info" size={16} style={{ marginTop: 1 }} />
-                Feito em produção por ser meu próprio site. Em empresas, o certo é testar em homologação.
+                Carga, estresse e pico rodaram numa cópia local do site, como numa homologação. Produção recebeu só um
+                teste de fumaça.
               </p>
             </div>
           </div>
