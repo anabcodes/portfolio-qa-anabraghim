@@ -91,14 +91,14 @@ export function SeverityBadge({ level }) {
 export function ProjectHeader({ repoUrl }) {
   return (
     <header className="site-header">
-      <nav className="wrap site-nav" style={{ minHeight: 68 }}>
-        <Link to="/" className="back-link">
-          ← Voltar ao portfólio
+      <nav className="wrap site-nav site-nav--project" style={{ minHeight: 68 }}>
+        <Link to="/" className="back-link" aria-label="Voltar ao portfólio">
+          ← Voltar<span className="hide-mobile"> ao portfólio</span>
         </Link>
         <Brand />
-        <a href={repoUrl} className="btn btn--dark" target="_blank" rel="noreferrer">
+        <a href={repoUrl} className="btn btn--dark" target="_blank" rel="noreferrer" aria-label="Repositório no GitHub">
           <Icon name="github" size={16} />
-          Repositório no GitHub
+          <span className="hide-mobile">Repositório no </span>GitHub
         </a>
       </nav>
     </header>

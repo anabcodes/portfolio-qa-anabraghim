@@ -93,7 +93,8 @@ const experiencias = [
   {
     when: 'out/2026 — atual',
     role: 'Desenvolvimento back-end · Bolsista',
-    org: 'AIR Fellowship',
+    org: 'AI/R Fellowship',
+    logo: { src: 'img/logos/air.svg', alt: 'Logo da AI/R' },
     text: 'Desenvolvo na AWS um agente de IA que simula os pagamentos de um e-commerce. Modelei o banco de dados, fiz o deploy serverless com API Gateway e Lambda, configurei a autenticação com Cognito e integrei ferramentas ao agente via MCP. Escrevo testes unitários, de API e de integração com Jest e Postman.',
     tags: ['AWS', 'Serverless', 'Testes de API', 'Testes de integração', 'Jest', 'Postman', 'MCP'],
   },
@@ -101,13 +102,15 @@ const experiencias = [
     when: 'jan — jun/2026',
     role: 'Analista de Requisitos e Scrum Master · Bolsista',
     org: 'Pantanal.dev — B3 e UFMS',
+    logo: { src: 'img/logos/b3.jpg', alt: 'Logo da B3' },
     text: 'Atuei em duas funções ao mesmo tempo. Como analista de requisitos, entrevistei stakeholders, levantei requisitos e detalhei as histórias de usuário do backlog. Como Scrum Master, conduzi as cerimônias ágeis do time.',
     tags: ['Análise de requisitos', 'Scrum Master', 'Histórias de usuário', 'Stakeholders'],
   },
   {
     when: 'jul — dez/2025',
     role: 'Desenvolvimento front-end · Bolsista',
-    org: 'AIR Fellowship',
+    org: 'AI/R Fellowship',
+    logo: { src: 'img/logos/air.svg', alt: 'Logo da AI/R' },
     text: 'Desenvolvi interfaces com React e Next.js e testei o que construía: auditei performance e acessibilidade com o Lighthouse e escrevi testes de componentes com Jest e React Testing Library.',
     tags: ['React', 'Next.js', 'Lighthouse', 'Jest', 'Testing Library', 'Acessibilidade'],
   },
@@ -115,6 +118,7 @@ const experiencias = [
     when: 'fev/2024 — dez/2025',
     role: 'Diretora de Gestão de Pessoas',
     org: 'Mega Júnior — FACOM/UFMS',
+    logo: { src: 'img/logos/mega-jr.svg', alt: 'Logo da Mega Jr.' },
     text: 'Liderei processos seletivos, acompanhei o desenvolvimento de cada pessoa do time e organizei as reuniões mensais da empresa.',
     tags: ['Liderança', 'Comunicação', 'Gestão de pessoas'],
   },
@@ -179,7 +183,7 @@ export default function Home() {
               </a>
             ))}
           </div>
-          <a href={links.curriculo} className="btn btn--dark">
+          <a href={links.curriculo} download="Curriculo Ana Braghim QA.pdf" className="btn btn--dark">
             <Icon name="download" size={16} />
             Currículo
           </a>
@@ -206,7 +210,7 @@ export default function Home() {
               <a href="#projetos" className="btn btn--primary">
                 Ver projetos
               </a>
-              <a href={links.curriculo} className="btn btn--outline">
+              <a href={links.curriculo} download="Curriculo Ana Braghim QA.pdf" className="btn btn--outline">
                 <Icon name="download" />
                 Baixar currículo
               </a>
@@ -427,9 +431,14 @@ export default function Home() {
               <div key={e.when} className="card job">
                 <span className="lbl job__when">{e.when}</span>
                 <div className="stack" style={{ gap: 8 }}>
-                  <div>
-                    <h3>{e.role}</h3>
-                    <div className="job__org">{e.org}</div>
+                  <div className="job__head">
+                    <span className="job__logo">
+                      <img src={`${import.meta.env.BASE_URL}${e.logo.src}`} alt={e.logo.alt} loading="lazy" />
+                    </span>
+                    <div>
+                      <h3>{e.role}</h3>
+                      <div className="job__org">{e.org}</div>
+                    </div>
                   </div>
                   <p>{e.text}</p>
                   <Tags items={e.tags} />

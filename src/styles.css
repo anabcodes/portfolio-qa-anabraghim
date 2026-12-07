@@ -233,6 +233,9 @@ code.inline { font-family: var(--font-mono); background: var(--tag); padding: 2p
 .job__when { width: 120px; flex-shrink: 0; padding-top: 4px; }
 .job h3 { font-size: 19px; }
 .job__org { font-size: 15px; color: var(--ac-deep); font-weight: 600; margin-top: 2px; }
+.job__head { display: flex; gap: 14px; align-items: center; }
+.job__logo { width: 52px; height: 52px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; flex: none; overflow: hidden; }
+.job__logo img { max-width: 40px; max-height: 34px; object-fit: contain; }
 .job p { color: var(--muted); line-height: 1.6; font-size: 15px; }
 
 /* Footer */
@@ -308,6 +311,9 @@ code.inline { font-family: var(--font-mono); background: var(--tag); padding: 2p
 
   .nav-links { display: none; }
   .site-nav { min-height: 64px; }
+  .site-nav--project { flex-wrap: nowrap; gap: 12px; }
+  .site-nav--project .btn { padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+  .hide-mobile { display: none; }
 
   .hero__grid { padding-top: 48px; padding-bottom: 56px; }
   .hero h1 { font-size: 40px; }
@@ -340,4 +346,8 @@ code.inline { font-family: var(--font-mono); background: var(--tag); padding: 2p
   .g-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .hero h1 { font-size: 34px; }
+}
+
+@media (max-width: 400px) {
+  .site-nav--project .brand { display: none; }
 }
