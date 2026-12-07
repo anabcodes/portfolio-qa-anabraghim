@@ -1,7 +1,6 @@
 import Icon from '../components/Icon.jsx'
 import {
   SectionHead,
-  StatusChip,
   ProjectHeader,
   ProjectFooter,
   Tabs,
@@ -228,11 +227,6 @@ export default function ProjetoJMeter() {
       {/* Hero */}
       <section className="p-hero" style={{ background: 'var(--bg-soft)', borderBottom: '1px solid var(--line)' }}>
         <div className="wrap stack" style={{ paddingTop: 56, paddingBottom: 48, gap: 22 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <span className="chip">Teste de performance</span>
-            <span className="chip">Apache JMeter</span>
-            <StatusChip done />
-          </div>
           <h1>
             Até onde <span className="hi">este portfólio</span> aguenta?
           </h1>
