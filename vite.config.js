@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 // BASE_PATH vem do workflow do GitHub Pages (ex.: "/portfolio/").
@@ -11,11 +11,17 @@ export default defineConfig({
     react(),
     {
       // GitHub Pages não conhece as rotas do React Router:
-      // o 404.html igual ao index.html faz /projetos/... funcionar ao recarregar.
-      name: 'spa-404-fallback',
+      // cada rota ganha seu próprio index.html (responde 200, não 404),
+      // e o 404.html igual ao index.html cobre qualquer outro endereço.
+      name: 'spa-rotas-estaticas',
       closeBundle() {
         const dist = resolve(__dirname, 'dist')
-        copyFileSync(resolve(dist, 'index.html'), resolve(dist, '404.html'))
+        const index = resolve(dist, 'index.html')
+        for (const rota of ['projetos/milky-moo', 'projetos/jmeter']) {
+          mkdirSync(resolve(dist, rota), { recursive: true })
+          copyFileSync(index, resolve(dist, rota, 'index.html'))
+        }
+        copyFileSync(index, resolve(dist, '404.html'))
       },
     },
   ],
